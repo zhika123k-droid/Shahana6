@@ -761,20 +761,23 @@ setInterval(function() {
 </script>
 
 <script>
-setInterval(function() {
-  document.querySelectorAll('img').forEach(function(img) {
-    var box = img.parentElement;
-    if (!box || box.offsetHeight < 300 || box.offsetWidth < 250) return;
-    if (box.closest('.editor-panel, .copy-bar, .page-ctrl-bar')) return;
-    if (box.querySelector('.custom-5-bar')) return;
-    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+function inject5Bar(doc) {
+  if (!doc || !doc.body) return;
+  doc.querySelectorAll('.page, section, img').forEach(function(el) {
+    var box = (el.tagName === 'IMG') ? el.parentElement : el;
+    if (!box || box.offsetHeight < 250 || box.offsetWidth < 200) return;
+    if (box.closest('.editor-panel, .copy-bar, .custom-5-bar, .page-ctrl-bar')) return;
+    if (box.dataset.has5Bar === '1') return;
+    box.dataset.has5Bar = '1';
 
-    var bar = document.createElement('div');
+    if (doc.defaultView.getComputedStyle(box).position === 'static') box.style.position = 'relative';
+
+    var bar = doc.createElement('div');
     bar.className = 'custom-5-bar';
-    bar.style.cssText = 'position:absolute;top:12px;left:12px;z-index:99999;display:flex;gap:6px;background:rgba(15,23,42,0.75);padding:5px 8px;border-radius:20px;backdrop-filter:blur(4px);';
+    bar.style.cssText = 'position:absolute;top:12px;left:12px;z-index:99999;display:flex;gap:6px;background:rgba(15,23,42,0.85);padding:5px 8px;border-radius:20px;';
 
     var mk = function(ico, bg, fn) {
-      var b = document.createElement('button');
+      var b = doc.createElement('button');
       b.type = 'button';
       b.textContent = ico;
       b.style.cssText = 'width:26px;height:26px;border-radius:50%;background:' + bg + ';color:#fff;border:1.5px solid #fff;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;';
@@ -783,10 +786,16 @@ setInterval(function() {
     };
 
     bar.appendChild(mk('🗑️', '#dc2626', function() {
-      if (confirm('ئەم پەڕەیە بسڕێتەوە؟')) box.remove();
+      if (confirm('ئەم پەڕەیە بسڕێتەوە؟')) {
+        box.style.display = 'none';
+        window.deletedPages = window.deletedPages || [];
+        window.deletedPages.push(box);
+        var rb = document.getElementById('globalRestoreBtn');
+        if (rb) rb.style.display = 'block';
+      }
     }));
     bar.appendChild(mk('✏️', '#16a34a', function() {
-      var t = document.createElement('div');
+      var t = doc.createElement('div');
       t.className = 'editable';
       t.setAttribute('contenteditable', 'true');
       t.innerText = 'نووسین لێرە بنووسە';
@@ -808,8 +817,16 @@ setInterval(function() {
 
     box.appendChild(bar);
   });
+}
+
+setInterval(function() {
+  inject5Bar(document);
+  document.querySelectorAll('iframe').forEach(function(fr) {
+    try { inject5Bar(fr.contentDocument); } catch (e) {}
+  });
 }, 1000);
 </script>
+
 
 <script>
 (function() {
