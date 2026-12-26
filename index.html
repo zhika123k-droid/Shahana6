@@ -811,6 +811,34 @@ setInterval(function() {
 }, 1000);
 </script>
 
+<script>
+(function() {
+  window.deletedPages = [];
+  var restoreBtn = document.createElement('button');
+  restoreBtn.type = 'button';
+  restoreBtn.textContent = '↩️ گەڕاندنەوەی پەڕەی سڕاوە';
+  restoreBtn.style.cssText = 'display:none;position:fixed;bottom:68px;left:50%;transform:translateX(-50%);z-index:999999;background:#ea580c;color:#fff;border:2px solid #fff;padding:8px 16px;border-radius:20px;font-weight:bold;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.3);cursor:pointer;';
+  restoreBtn.onclick = function() {
+    var last = window.deletedPages.pop();
+    if (last) last.style.display = '';
+    if (window.deletedPages.length === 0) restoreBtn.style.display = 'none';
+  };
+  document.body.appendChild(restoreBtn);
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('button');
+    if (btn && btn.textContent.indexOf('🗑️') !== -1) {
+      e.stopImmediatePropagation();
+      var pageBox = btn.closest('.custom-5-bar, .page-ctrl-bar')?.parentElement;
+      if (pageBox && confirm('ئەم پەڕەیە بسڕێتەوە؟')) {
+        pageBox.style.display = 'none';
+        window.deletedPages.push(pageBox);
+        restoreBtn.style.display = 'block';
+      }
+    }
+  }, true);
+})();
+</script>
 
 
 </body>
