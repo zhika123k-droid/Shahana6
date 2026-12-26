@@ -760,6 +760,15 @@ setInterval(function() {
 }, 1000);
 </script>
 
+<script>
+setInterval(function() {
+  document.querySelectorAll('.wrapper .page, .wrapper > div:not(.door-box):not(.editor-panel):not(.copy-bar)').forEach(function(p) {
+    if (p.offsetHeight > 250 && !p.querySelector('.page-ctrl-bar') && typeof addPageControls === 'function') {
+      addPageControls(p);
+    }
+  });
+}, 1000);
+</script>
 
 
 </body>
