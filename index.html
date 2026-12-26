@@ -762,38 +762,51 @@ setInterval(function() {
 
 <script>
 setInterval(function() {
-  if (typeof addPageControls !== 'function') return;
-  document.querySelectorAll('div, section, img').forEach(function(el) {
-    var box = (el.tagName === 'IMG') ? el.parentElement : el;
+  document.querySelectorAll('img').forEach(function(img) {
+    var box = img.parentElement;
     if (!box || box.offsetHeight < 300 || box.offsetWidth < 250) return;
-    if (box.closest('.door-box, .editor-panel, .copy-bar, .page-ctrl-bar')) return;
-    if (box.querySelector('.page-ctrl-bar')) return;
-    var hasImg = (el.tagName === 'IMG') || (getComputedStyle(box).backgroundImage && getComputedStyle(box).backgroundImage !== 'none');
-    if (hasImg || box.classList.contains('page')) {
-      if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
-      addPageControls(box);
-    }
-  });
-  document.querySelectorAll('.page-ctrl-bar').forEach(function(bar) {
-    bar.style.zIndex = '9999';
-    if (!bar.querySelector('.undo-txt-btn')) {
-      var uBtn = document.createElement('button');
-      uBtn.type = 'button';
-      uBtn.className = 'undo-txt-btn';
-      uBtn.textContent = '↩️';
-      uBtn.style.cssText = 'width:26px;height:26px;border-radius:50%;background:#ea580c;color:#fff;border:1.5px solid #fff;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;';
-      uBtn.onclick = function(e) {
-        e.stopPropagation();
-        var parent = bar.parentElement;
-        var added = parent.querySelectorAll('.editable');
-        if (added.length > 0) {
-          added[added.length - 1].remove();
-          var tb = document.getElementById('fontToolbar');
-          if (tb) tb.style.display = 'none';
-        }
-      };
-      bar.appendChild(uBtn);
-    }
+    if (box.closest('.editor-panel, .copy-bar, .page-ctrl-bar')) return;
+    if (box.querySelector('.custom-5-bar')) return;
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+
+    var bar = document.createElement('div');
+    bar.className = 'custom-5-bar';
+    bar.style.cssText = 'position:absolute;top:12px;left:12px;z-index:99999;display:flex;gap:6px;background:rgba(15,23,42,0.75);padding:5px 8px;border-radius:20px;backdrop-filter:blur(4px);';
+
+    var mk = function(ico, bg, fn) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = ico;
+      b.style.cssText = 'width:26px;height:26px;border-radius:50%;background:' + bg + ';color:#fff;border:1.5px solid #fff;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;';
+      b.onclick = function(e) { e.stopPropagation(); fn(); };
+      return b;
+    };
+
+    bar.appendChild(mk('🗑️', '#dc2626', function() {
+      if (confirm('ئەم پەڕەیە بسڕێتەوە؟')) box.remove();
+    }));
+    bar.appendChild(mk('✏️', '#16a34a', function() {
+      var t = document.createElement('div');
+      t.className = 'editable';
+      t.setAttribute('contenteditable', 'true');
+      t.innerText = 'نووسین لێرە بنووسە';
+      t.style.cssText = 'position:absolute;top:40%;left:15%;width:70%;text-align:center;font-size:24px;font-weight:bold;color:#1e293b;z-index:99998;cursor:text;';
+      box.appendChild(t);
+      if (typeof bindEditable === 'function') bindEditable(t);
+      t.focus();
+    }));
+    bar.appendChild(mk('⬇️', '#2563eb', function() {
+      if (box.nextElementSibling) box.parentNode.insertBefore(box.nextElementSibling, box);
+    }));
+    bar.appendChild(mk('⬆️', '#2563eb', function() {
+      if (box.previousElementSibling) box.parentNode.insertBefore(box, box.previousElementSibling);
+    }));
+    bar.appendChild(mk('↩️', '#ea580c', function() {
+      var added = box.querySelectorAll('.editable');
+      if (added.length > 0) added[added.length - 1].remove();
+    }));
+
+    box.appendChild(bar);
   });
 }, 1000);
 </script>
