@@ -762,9 +762,33 @@ setInterval(function() {
 
 <script>
 setInterval(function() {
-  document.querySelectorAll('.wrapper .page, .wrapper > div:not(.door-box):not(.editor-panel):not(.copy-bar)').forEach(function(p) {
-    if (p.offsetHeight > 250 && !p.querySelector('.page-ctrl-bar') && typeof addPageControls === 'function') {
-      addPageControls(p);
+  if (typeof addPageControls !== 'function') return;
+  document.querySelectorAll('.wrapper img').forEach(function(img) {
+    var box = img.parentElement;
+    if (box && box.offsetHeight > 250 && !box.closest('.door-box') && !box.querySelector('.page-ctrl-bar')) {
+      if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+      addPageControls(box);
+    }
+  });
+  document.querySelectorAll('.page-ctrl-bar').forEach(function(bar) {
+    if (!bar.querySelector('.undo-txt-btn')) {
+      var uBtn = document.createElement('button');
+      uBtn.type = 'button';
+      uBtn.className = 'undo-txt-btn';
+      uBtn.textContent = '↩️';
+      uBtn.title = 'سڕینەوەی نووسین';
+      uBtn.style.cssText = 'width:26px;height:26px;border-radius:50%;background:#ea580c;color:#fff;border:1.5px solid #fff;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;';
+      uBtn.onclick = function(e) {
+        e.stopPropagation();
+        var parent = bar.parentElement;
+        var added = parent.querySelectorAll('.editable');
+        if (added.length > 0) {
+          added[added.length - 1].remove();
+          var tb = document.getElementById('fontToolbar');
+          if (tb) tb.style.display = 'none';
+        }
+      };
+      bar.appendChild(uBtn);
     }
   });
 }, 1000);
